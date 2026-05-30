@@ -1,0 +1,6 @@
+version: 1
+fixtures:
+  - id: approval-submit-runtime
+    path: specs/002-node-python-runtime/examples/approval-submit.runtime.yaml
+    lifecycle: active
+    notes: Request, success response, failure response, and traceability fixture.

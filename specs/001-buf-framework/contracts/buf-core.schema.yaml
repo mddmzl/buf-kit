@@ -1,0 +1,217 @@
+openapi: 3.1.0
+info:
+  title: BUF Core Artifact Schema
+  version: 0.1.0
+  description: Schema contract for BUF BDD, world URL, morphism, workflow, and traceability artifacts.
+components:
+  schemas:
+    BddScenario:
+      type: object
+      required: [id, feature, story, given, when, then]
+      properties:
+        id:
+          type: string
+        feature:
+          type: string
+        story:
+          type: string
+        given:
+          type: array
+          minItems: 1
+          items:
+            type: string
+        when:
+          type: string
+        then:
+          type: array
+          minItems: 1
+          items:
+            type: string
+        risk_notes:
+          type: array
+          items:
+            type: string
+        clarifications:
+          type: array
+          items:
+            type: string
+        world_url_refs:
+          type: array
+          items:
+            type: string
+            pattern: "^buf://world/[^/]+/(physical|data|function|policy|event)/.+$"
+
+    WorldUrl:
+      type: object
+      required: [url, domain, kind, stable_id, owner, lifecycle]
+      properties:
+        url:
+          type: string
+          pattern: "^buf://world/[^/]+/(physical|data|function|policy|event)/.+$"
+        domain:
+          type: string
+        kind:
+          type: string
+          enum: [physical, data, function, policy, event]
+        stable_id:
+          type: string
+        owner:
+          type: string
+        lifecycle:
+          type: string
+          enum: [draft, active, deprecated, retired]
+        version_policy:
+          type: string
+        runtime_projections:
+          type: array
+          items:
+            type: string
+
+    InputSet:
+      type: object
+      required: [name, priority, guard, mapper, error_behavior]
+      properties:
+        name:
+          type: string
+        priority:
+          type: integer
+          minimum: 0
+        guard:
+          type: string
+        schema:
+          type: object
+        mapper:
+          type: string
+        error_behavior:
+          type: string
+        examples:
+          type: array
+          items:
+            type: object
+
+    Morphism:
+      type: object
+      required: [id, world_url, signature, input_sets, outputs, errors]
+      properties:
+        id:
+          type: string
+        world_url:
+          type: string
+          pattern: "^buf://world/[^/]+/function/.+$"
+        source:
+          type: string
+        target:
+          type: string
+        signature:
+          type: string
+        input_sets:
+          type: array
+          minItems: 3
+          items:
+            $ref: "#/components/schemas/InputSet"
+        outputs:
+          type: object
+        errors:
+          type: object
+        effects:
+          type: array
+          items:
+            type: string
+        idempotency:
+          type: object
+          properties:
+            key:
+              type: string
+            duplicate_behavior:
+              type: string
+        compensation:
+          type: string
+        observability:
+          type: object
+          properties:
+            trace:
+              type: string
+            logs:
+              type: array
+              items:
+                type: string
+            metrics:
+              type: array
+              items:
+                type: string
+            audit_events:
+              type: array
+              items:
+                type: string
+
+    WorkflowNode:
+      type: object
+      required: [id, morphism_ref]
+      properties:
+        id:
+          type: string
+        morphism_ref:
+          type: string
+        input_binding:
+          type: object
+        output_binding:
+          type: object
+
+    WorkflowEdge:
+      type: object
+      required: [from, to, semantics]
+      properties:
+        from:
+          type: string
+        to:
+          type: string
+        semantics:
+          type: string
+          enum: [sequence, branch, parallel, compensation]
+        condition:
+          type: string
+
+    Workflow:
+      type: object
+      required: [id, entry_world_url, nodes, edges]
+      properties:
+        id:
+          type: string
+        entry_world_url:
+          type: string
+          pattern: "^buf://world/[^/]+/function/.+$"
+        bdd_refs:
+          type: array
+          items:
+            type: string
+        nodes:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkflowNode"
+        edges:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkflowEdge"
+        context:
+          type: object
+        failure_policy:
+          type: string
+
+    TraceabilityLink:
+      type: object
+      required: [id, from_type, from_ref, to_type, to_ref, reason]
+      properties:
+        id:
+          type: string
+        from_type:
+          type: string
+        from_ref:
+          type: string
+        to_type:
+          type: string
+        to_ref:
+          type: string
+        reason:
+          type: string
+        impact:
+          type: string

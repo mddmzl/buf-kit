@@ -1,0 +1,11 @@
+version: 1
+morphisms:
+  - id: submit-approval
+    world_url: buf://world/workflow/function/submit-approval
+    lifecycle: candidate
+    source: specs/002-node-python-runtime/examples/approval-submit.runtime.yaml
+    input_sets:
+      - normal
+      - invalid_actor
+      - legacy_status
+    notes: Candidate morphism used to prove cross-project input-set accumulation.

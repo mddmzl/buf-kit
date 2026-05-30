@@ -1,0 +1,6 @@
+version: 1
+schemas:
+  - id: runtime-envelope
+    path: specs/002-node-python-runtime/contracts/runtime-envelope.schema.yaml
+    lifecycle: active
+    notes: Cross-language Node/Python BUF envelope.

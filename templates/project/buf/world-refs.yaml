@@ -1,0 +1,18 @@
+project: "__PROJECT_NAME__"
+world_refs:
+  - url: buf://world/sample/function/submit-approval
+    domain: sample
+    kind: function
+    owner: "__PROJECT_NAME__"
+    lifecycle: draft
+    source: local
+    runtime_projection: POST /api/world-functions/execute
+    notes: Replace with this project's canonical function references.
+
+  - url: buf://world/sample/physical/approval/A-1001
+    domain: sample
+    kind: physical
+    owner: "__PROJECT_NAME__"
+    lifecycle: draft
+    source: local
+    notes: Example physical reality referenced by the sample BDD.

@@ -1,0 +1,45 @@
+id: submit-approval
+world_url: buf://world/sample/function/submit-approval
+signature: "submitApproval: SubmitApprovalInput -> ApprovalResult"
+input_sets:
+  - name: normal
+    priority: 10
+    guard: approval exists and actor is assigned approver
+    mapper: map_normal_approval
+    error_behavior: none
+    examples:
+      - approval_id: A-1001
+        actor_id: U-2001
+        comment: approved
+
+  - name: invalid_actor
+    priority: 20
+    guard: actor is not allowed to approve
+    mapper: reject_permission
+    error_behavior: permission_denied
+    examples:
+      - approval_id: A-1001
+        actor_id: U-9999
+        comment: approved
+
+  - name: boundary_empty_comment
+    priority: 30
+    guard: comment is empty and policy allows default comment
+    mapper: map_default_comment
+    error_behavior: default_comment_applied
+    examples:
+      - approval_id: A-1001
+        actor_id: U-2001
+        comment: ""
+outputs:
+  approved: approval state is approved
+errors:
+  permission_denied: actor lacks approval permission
+  conflict: approval changed during submission
+effects:
+  - update approval status
+  - append audit event
+idempotency:
+  key: approval_id + actor_id + request_id
+  duplicate_behavior: return previous result
+compensation: revert-approval-status

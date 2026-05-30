@@ -1,0 +1,75 @@
+request:
+  trace_id: trc_approval_0001
+  scenario_id: BDD-APPROVAL-001
+  world_url: buf://world/workflow/function/submit-approval
+  event:
+    type: approval.submit.clicked
+    actor: buf://world/identity/physical/user/U-2001
+    payload:
+      approval_id: A-1001
+      comment: 同意
+    idempotency_key: approval-A-1001-U-2001-req-0001
+  client_context:
+    route: /approvals/A-1001
+    locale: zh-CN
+
+success_response:
+  trace_id: trc_approval_0001
+  scenario_id: BDD-APPROVAL-001
+  world_url: buf://world/workflow/function/submit-approval
+  ok: true
+  data:
+    approval_id: A-1001
+    status: approved
+    audit_event: approval-submitted
+  error: null
+  links:
+    workflow: approval-submit
+    morphism: submit-approval
+    input_set: normal
+
+failure_response:
+  trace_id: trc_approval_0002
+  scenario_id: BDD-APPROVAL-002
+  world_url: buf://world/workflow/function/submit-approval
+  ok: false
+  data: null
+  error:
+    code: MORPHISM_INPUT_INVALID
+    message: 用户无权提交该审批
+    layer: morphism
+    fault_owner: backend
+    bdd_ref: BDD-APPROVAL-002
+    workflow_ref: approval-submit
+    morphism_ref: submit-approval
+    input_set: invalid_actor
+    retryable: false
+    details:
+      approval_id: A-1001
+      actor: buf://world/identity/physical/user/U-9999
+  links:
+    workflow: approval-submit
+    morphism: submit-approval
+    input_set: invalid_actor
+
+traceability:
+  id: trace-approval-submit-normal
+  bdd: BDD-APPROVAL-001
+  frontend_event: approval.submit.clicked
+  world_url: buf://world/workflow/function/submit-approval
+  api_route: POST /api/world-functions/execute
+  workflow: approval-submit
+  morphism: submit-approval
+  input_set: normal
+  tests:
+    - frontend/src/tests/interaction/approval-submit.test.ts
+    - frontend/src/tests/contract/buf-envelope.test.ts
+    - backend/tests/contract/test_runtime_envelope.py
+    - backend/tests/morphism/test_submit_approval.py
+    - backend/tests/workflow/test_approval_submit.py
+  source:
+    - frontend/src/interactions/dispatch.ts
+    - frontend/src/api/buf-client.ts
+    - backend/src/buf_backend/api/routes.py
+    - backend/src/buf_backend/workflows/approval_submit.py
+    - backend/src/buf_backend/morphisms/approval/submit_approval.py

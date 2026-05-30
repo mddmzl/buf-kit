@@ -1,0 +1,24 @@
+id: approval-submit
+entry_world_url: buf://world/sample/function/submit-approval
+bdd_refs:
+  - BDD-SAMPLE-001
+nodes:
+  - id: validate-actor
+    morphism_ref: validate-actor
+  - id: load-approval
+    morphism_ref: load-approval
+  - id: submit-approval
+    morphism_ref: submit-approval
+  - id: emit-approval-audit
+    morphism_ref: emit-approval-audit
+edges:
+  - from: validate-actor
+    to: load-approval
+    semantics: sequence
+  - from: load-approval
+    to: submit-approval
+    semantics: sequence
+  - from: submit-approval
+    to: emit-approval-audit
+    semantics: sequence
+failure_policy: stop on non-retryable BufError and run compensation for completed side-effecting steps

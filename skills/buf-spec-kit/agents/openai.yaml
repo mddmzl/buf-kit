@@ -1,0 +1,4 @@
+interface:
+  display_name: "BUF Spec Kit"
+  short_description: "Create BUF BDD, URL, morphism specs"
+  default_prompt: "Use $buf-spec-kit to turn this BUF idea into BDD scenarios, world URLs, morphisms, workflows, and spec-kit artifacts."
